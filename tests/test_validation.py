@@ -2,6 +2,7 @@
 Tests for geojson/validation
 """
 
+from decimal import Decimal
 import unittest
 
 import geojson
@@ -38,6 +39,26 @@ class TestValidationGeometry(unittest.TestCase):
             geojson.MultiPoint([[1, '?']], validate=False)
 
         self.assertIn('is not a JSON compliant number', str(cm.exception))
+
+    def test_non_finite_and_bool_coordinates(self):
+        invalid_coords = [
+            (float('nan'), 0.0),
+            (float('inf'), 0.0),
+            (float('-inf'), 0.0),
+            (Decimal('NaN'), 0),
+            (Decimal('Infinity'), 0),
+            (Decimal('-Infinity'), 0),
+            (Decimal('sNaN'), 0),
+            (True, 0),
+            (0, False),
+        ]
+        for coords in invalid_coords:
+            with self.assertRaises(ValueError, msg=repr(coords)):
+                geojson.Point(coords)
+
+            point = geojson.Point((0, 0))
+            point['coordinates'] = list(coords)
+            self.assertFalse(point.is_valid, msg=repr(coords))
 
 
 class TestValidationGeoJSONObject(unittest.TestCase):

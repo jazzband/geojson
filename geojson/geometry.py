@@ -1,10 +1,21 @@
 from decimal import Decimal
+import math
 from numbers import Number, Real
 
 from geojson.base import GeoJSON
 
 
 DEFAULT_PRECISION = 6
+
+
+def _is_json_number(value):
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, Decimal):
+        return value.is_finite()
+    if isinstance(value, Real):
+        return math.isfinite(value)
+    return False
 
 
 class Geometry(GeoJSON):
@@ -47,7 +58,7 @@ class Geometry(GeoJSON):
                 new_coords.append(cls.clean_coordinates(coord, precision))
             elif isinstance(coord, Geometry):
                 new_coords.append(coord['coordinates'])
-            elif isinstance(coord, (Real, Decimal)):
+            elif _is_json_number(coord):
                 new_coords.append(round(coord, precision))
             else:
                 raise ValueError(f"{coord!r} is not a JSON compliant number")
@@ -84,6 +95,8 @@ def check_point(coord):
     for number in coord:
         if not isinstance(number, Number):
             return 'a position cannot have inner positions'
+        if not _is_json_number(number):
+            return 'a position must contain only finite JSON numbers'
 
 
 class Point(Geometry):

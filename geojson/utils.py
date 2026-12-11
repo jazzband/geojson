@@ -1,5 +1,7 @@
 """Coordinate utility functions."""
 
+from copy import copy
+
 
 def coords(obj):
     """
@@ -88,7 +90,7 @@ def map_tuples(func, obj):
         return map_geometries(lambda g: map_tuples(func, g), obj)
     else:
         raise ValueError(f"Invalid geometry object {obj!r}")
-    return {'type': obj['type'], 'coordinates': coordinates}
+    return {**obj, 'coordinates': coordinates}
 
 
 def map_geometries(func, obj):
@@ -117,13 +119,14 @@ def map_geometries(func, obj):
         return func(obj)
     elif obj['type'] == 'GeometryCollection':
         geoms = [func(geom) if geom else None for geom in obj['geometries']]
-        return {'type': obj['type'], 'geometries': geoms}
+        return {**obj, 'geometries': geoms}
     elif obj['type'] == 'Feature':
-        obj['geometry'] = func(obj['geometry']) if obj['geometry'] else None
-        return obj
+        result = copy(obj)
+        result['geometry'] = func(obj['geometry']) if obj['geometry'] else None
+        return result
     elif obj['type'] == 'FeatureCollection':
         feats = [map_geometries(func, feat) for feat in obj['features']]
-        return {'type': obj['type'], 'features': feats}
+        return {**obj, 'features': feats}
     else:
         raise ValueError(f"Invalid GeoJSON object {obj!r}")
 

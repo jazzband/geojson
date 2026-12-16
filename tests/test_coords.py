@@ -1,4 +1,5 @@
 import unittest
+from decimal import Decimal
 
 import geojson
 from geojson.utils import coords, map_coords
@@ -10,6 +11,13 @@ class CoordsTestCase(unittest.TestCase):
     def test_point(self):
         itr = coords(geojson.Point((-115.81, 37.24)))
         self.assertEqual(next(itr), (-115.81, 37.24))
+
+    def test_decimal_coordinates(self):
+        position = (Decimal('12.25'), Decimal('-3.75'))
+        feature = geojson.Feature(geometry=geojson.Point(position))
+        result = list(coords(feature))
+        self.assertEqual(result, [position])
+        self.assertIsInstance(result[0][0], Decimal)
 
     def test_point_rounding(self):
         itr = coords(geojson.Point(TOO_PRECISE))

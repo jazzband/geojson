@@ -1,5 +1,8 @@
 """Coordinate utility functions."""
 
+from decimal import Decimal
+from numbers import Real
+
 
 def coords(obj):
     """
@@ -25,7 +28,7 @@ def coords(obj):
         else:
             coordinates = obj.get('coordinates', obj)
         for e in coordinates:
-            if isinstance(e, (float, int)):
+            if isinstance(e, (Real, Decimal)):
                 yield tuple(coordinates)
                 break
             for f in coords(e):

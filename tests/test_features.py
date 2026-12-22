@@ -90,6 +90,34 @@ class FeaturesTest(unittest.TestCase):
         self.assertEqual(geojson.dumps(feature.geometry, sort_keys=True),
                          '{"coordinates": [53.0, -4.0], "type": "Point"}')
 
+    def test_properties_with_geojson_type_name_stays_dict(self):
+        """
+        A properties bag whose "type" value happens to be a GeoJSON type
+        name must not be coerced into a GeoJSON object (#45).
+        """
+        obj = geojson.loads(
+            '{"type": "Feature", "geometry": null, "id": 1,'
+            ' "properties": {"type": "Feature"}}'
+        )
+        self.assertIsInstance(obj, geojson.Feature)
+        self.assertIs(type(obj.properties), dict)
+        self.assertEqual(obj.properties, {"type": "Feature"})
+
+        # Same for a geometry type name nested inside a FeatureCollection.
+        collection = geojson.loads(
+            '{"type": "FeatureCollection", "features": ['
+            ' {"type": "Feature", "geometry": null,'
+            '  "properties": {"type": "Point"}}]}'
+        )
+        self.assertIsInstance(collection.features[0], geojson.Feature)
+        self.assertIs(type(collection.features[0].properties), dict)
+        self.assertEqual(collection.features[0].properties, {"type": "Point"})
+
+        # A bare type name with no structural members is not coerced.
+        self.assertEqual(
+            geojson.GeoJSON.to_instance({"type": "Point"}), {"type": "Point"}
+        )
+
     def test_geo_interface(self):
         class Thingy:
             def __init__(self, id, title, x, y):

@@ -65,6 +65,22 @@ class GeoJSON(dict):
         if self.type != "GeoJSON":
             return self
 
+    # Structural members a GeoJSON object of each type must carry. A dict
+    # that names a GeoJSON type but lacks these members is a plain mapping
+    # that happens to use a type name as a key (e.g. a Feature's properties
+    # bag holding ``{"type": "Feature"}``), not a GeoJSON object.
+    _REQUIRED_MEMBERS = {
+        "Point": ("coordinates",),
+        "LineString": ("coordinates",),
+        "Polygon": ("coordinates",),
+        "MultiPoint": ("coordinates",),
+        "MultiLineString": ("coordinates",),
+        "MultiPolygon": ("coordinates",),
+        "GeometryCollection": ("geometries",),
+        "Feature": ("geometry", "properties"),
+        "FeatureCollection": ("features",),
+    }
+
     @classmethod
     def to_instance(cls, ob, default=None, strict=False):
         """Encode a GeoJSON dict into an GeoJSON object.
@@ -108,6 +124,11 @@ class GeoJSON(dict):
                     # If the type contains non-ascii characters, we can assume
                     # it's not a valid GeoJSON type
                     raise AttributeError(f"{type_} is not a GeoJSON type")
+                required = cls._REQUIRED_MEMBERS.get(type_)
+                if required is not None and not all(m in d for m in required):
+                    # Not a GeoJSON object of this type (e.g. a properties
+                    # bag); leave the mapping untouched.
+                    return ob
                 geojson_factory = getattr(geojson.factory, type_)
                 instance = geojson_factory(**d)
             except (AttributeError, KeyError) as invalid:

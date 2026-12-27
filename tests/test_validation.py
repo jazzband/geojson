@@ -174,6 +174,24 @@ class TestValidationMultiPolygon(unittest.TestCase):
 
 class TestValidationGeometryCollection(unittest.TestCase):
 
+    def test_accepts_nested_geometrycollection(self):
+        collection = geojson.GeometryCollection([
+            geojson.Point((10, 20)),
+            geojson.GeometryCollection([geojson.Point((30, 40))]),
+        ])
+        self.assertTrue(collection.is_valid)
+
+    def test_rejects_invalid_members(self):
+        bad_members = [
+            geojson.Feature(geometry=geojson.Point((10, 20))),
+            None,
+            geojson.FeatureCollection([]),
+            geojson.GeometryCollection([None]),
+        ]
+        for member in bad_members:
+            with self.subTest(member=member):
+                self.assertFalse(geojson.GeometryCollection([member]).is_valid)
+
     def test_invalid_geometrycollection(self):
         point = geojson.Point((10, 20))
         bad_poly = geojson.Polygon([[(2.38, 57.322), (23.194, -20.28),

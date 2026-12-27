@@ -64,8 +64,13 @@ class GeometryCollection(GeoJSON):
         self["geometries"] = geometries or []
 
     def errors(self):
-        errors = [geom.errors() for geom in self['geometries']]
-        return [err for err in errors if err]
+        return self.check_list_errors(self._check_geometry, self['geometries'])
+
+    @staticmethod
+    def _check_geometry(geometry):
+        if not isinstance(geometry, (Geometry, GeometryCollection)):
+            return 'Each member of a GeometryCollection must be a geometry'
+        return geometry.errors()
 
     def __getitem__(self, key):
         try:

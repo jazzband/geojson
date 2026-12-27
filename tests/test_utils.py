@@ -6,7 +6,7 @@ import random
 import unittest
 
 import geojson
-from geojson.utils import generate_random, map_geometries
+from geojson.utils import generate_random, lines, map_geometries
 
 
 def generate_bbox():
@@ -71,6 +71,25 @@ class TestGenerateRandom(unittest.TestCase):
     def test_raise_value_error(self):
         with self.assertRaises(ValueError):
             generate_random("MultiPolygon")
+
+
+class TestLines(unittest.TestCase):
+    def test_lines_in_collections(self):
+        path = [[0, 1, 2], [3, 4, 5]]
+        ring = [[0, 0], [1, 0], [0, 1], [0, 0]]
+        collection = geojson.FeatureCollection([
+            geojson.Feature(geometry=geojson.GeometryCollection([
+                geojson.Point([1, 2]),
+                geojson.LineString(path),
+                geojson.MultiLineString([path, path]),
+                geojson.Polygon([ring]),
+                geojson.MultiPolygon([[ring], [ring]]),
+            ])),
+            geojson.Feature(geometry=None),
+        ])
+
+        self.assertEqual(list(lines(collection)),
+                         [path, path, path, ring, ring, ring])
 
 
 class TestMapGeometries(unittest.TestCase):

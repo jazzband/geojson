@@ -32,6 +32,26 @@ def coords(obj):
                 yield f
 
 
+def lines(obj):
+    """Yield each line string or polygon ring as a sequence of positions."""
+    kind = obj['type']
+    if kind == 'LineString':
+        yield obj['coordinates']
+    elif kind in ('MultiLineString', 'Polygon'):
+        yield from obj['coordinates']
+    elif kind == 'MultiPolygon':
+        for polygon in obj['coordinates']:
+            yield from polygon
+    elif kind == 'Feature' and obj['geometry'] is not None:
+        yield from lines(obj['geometry'])
+    elif kind == 'FeatureCollection':
+        for feature in obj['features']:
+            yield from lines(feature)
+    elif kind == 'GeometryCollection':
+        for geometry in obj['geometries']:
+            yield from lines(geometry)
+
+
 def map_coords(func, obj):
     """
     Returns the mapped coordinates from a Geometry after applying the provided

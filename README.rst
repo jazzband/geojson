@@ -328,6 +328,18 @@ coords
   >>> list(geojson.utils.coords(my_feature))  # doctest: +ELLIPSIS
   [(-152.62..., 51.21...), (5.21..., 10.69...)]
 
+lines
+~~~~~
+
+:code:`geojson.utils.lines` yields each line string and polygon ring separately, skipping points.
+
+.. code:: python
+
+  >>> import geojson
+  >>> paths = geojson.MultiLineString([[(0, 1), (2, 3)], [(4, 5), (6, 7)]])
+  >>> list(geojson.utils.lines(paths))
+  [[[0, 1], [2, 3]], [[4, 5], [6, 7]]]
+
 map_coords
 ~~~~~~~~~~
 

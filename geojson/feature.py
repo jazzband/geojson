@@ -1,4 +1,5 @@
 from geojson.base import GeoJSON
+from geojson.geometry import Geometry, GeometryCollection
 
 
 class Feature(GeoJSON):
@@ -27,7 +28,11 @@ class Feature(GeoJSON):
 
     def errors(self):
         geo = self.get('geometry')
-        return geo.errors() if geo else None
+        if geo is None:
+            return None
+        if not isinstance(geo, (Geometry, GeometryCollection)):
+            return 'geometry must be a Geometry object or null'
+        return geo.errors()
 
 
 class FeatureCollection(GeoJSON):

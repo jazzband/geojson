@@ -47,6 +47,23 @@ class TestValidationGeoJSONObject(unittest.TestCase):
         self.assertEqual(point.is_valid, True)
 
 
+class TestValidationFeature(unittest.TestCase):
+
+    def test_non_geometry_members(self):
+        feature = geojson.Feature(geometry=geojson.Point(VALID_POS))
+        collection = geojson.FeatureCollection([feature])
+        for value in (feature, collection):
+            with self.subTest(value=value):
+                self.assertFalse(geojson.Feature(geometry=value).is_valid)
+
+    def test_geometry_and_null(self):
+        point = geojson.Point(VALID_POS)
+        for value in (None, point, geojson.GeometryCollection([point])):
+            with self.subTest(value=value):
+                self.assertTrue(geojson.Feature(geometry=value).is_valid)
+        self.assertFalse(geojson.Feature(geometry=geojson.Point(INVALID_POS)).is_valid)
+
+
 class TestValidationPoint(unittest.TestCase):
 
     def test_invalid_point(self):
